@@ -1,12 +1,11 @@
 {
   "label": "Próximo evento",
-  "title": "Inextinguible Camp 2026",
-  "description": "Vive una experiencia inolvidable junto a una generación encendida por Dios. Aparta tu espacio y acompáñanos en este campamento...!",
-  "date": "16 - 18 de octubre de 2026",
-  "price": "Entrada: L1,200",
+  "title": "Congreso de mujeres Vino Nuevo 2026",
+  "description": "Conferencia de mujeres 2026",
+  "date": "5 de diciembre de 2026",
+  "price": "Entrada: Completamente gratis",
   "images": [
-    "/Eventos/inextinguible-camp-2026-01.jpeg",
-    "/Eventos/inextinguible-camp-2026-02.jpeg"
+    "/Eventos/vino-light.png"
   ],
-  "registrationUrl": "https://forms.gle/BAFKdqAct6ekSZBY8"
+  "registrationUrl": "https://iglesia-agape.github.io/Eventos/inscripcion.html?evento=evt-1793146411345"
 }
