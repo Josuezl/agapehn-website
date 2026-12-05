@@ -3,9 +3,10 @@
   "title": "Congreso de mujeres Vino Nuevo 2026",
   "description": "Conferencia de mujeres 2026",
   "date": "5 de diciembre de 2026",
-  "price": "Entrada: Completamente gratis",
+  "price": "Descubre lo que tenemos preparado para ti",
   "images": [
-    "/Eventos/vino-light.png"
+    "/Eventos/arte-horizontal-vino-nuevo-2026-1-.png",
+    "/Eventos/qr-vino-nuevo-2026.svg"
   ],
-  "registrationUrl": "https://iglesia-agape.github.io/Eventos/inscripcion.html?evento=evt-1793146411345"
+  "registrationUrl": "https://congreso-vino-nuevo.ministeriomedia.workers.dev/"
 }
