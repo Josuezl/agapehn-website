@@ -23,10 +23,6 @@ jobs:
     timeout-minutes: 20
 
     env:
-      VPS_HOST: ${{ secrets.VPS_HOST }}
-      VPS_PORT: ${{ secrets.VPS_PORT }}
-      VPS_USER: ${{ secrets.VPS_USER }}
-      DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
       HEALTHCHECK_HOST: agapehn.org
 
     steps:
@@ -66,78 +62,23 @@ jobs:
           npm run build
           bash tests/export-health.sh out
 
-      - name: Configure repository SSH key
+      - name: Deploy to Cloudflare Workers
+        id: deploy
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4.173.1"
+          command: deploy
+
+      - name: Health check
         env:
-          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
-          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          DEPLOY_URL: ${{ steps.deploy.outputs.deployment-url }}
         run: |
           set -euo pipefail
-          test -n "$VPS_HOST"
-          test -n "$VPS_PORT"
-          test -n "$VPS_USER"
-          test -n "$DEPLOY_PATH"
-          test "$DEPLOY_PATH" = "/srv/www/agapehn"
-          test -n "$VPS_SSH_KEY"
-          test -n "$VPS_KNOWN_HOSTS"
-
-          SSH_KEY="$RUNNER_TEMP/deploy_key"
-          KNOWN_HOSTS="$RUNNER_TEMP/known_hosts"
-          printf '%s\n' "$VPS_SSH_KEY" > "$SSH_KEY"
-          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$KNOWN_HOSTS"
-          chmod 600 "$SSH_KEY" "$KNOWN_HOSTS"
-          ssh-keygen -F "$VPS_HOST" -f "$KNOWN_HOSTS" >/dev/null
-
-      - name: Transfer compiled release
-        run: |
-          set -euo pipefail
-          SSH_KEY="$RUNNER_TEMP/deploy_key"
-          KNOWN_HOSTS="$RUNNER_TEMP/known_hosts"
-          SSH_OPTIONS=(
-            -i "$SSH_KEY"
-            -p "$VPS_PORT"
-            -o BatchMode=yes
-            -o IdentitiesOnly=yes
-            -o StrictHostKeyChecking=yes
-            -o UserKnownHostsFile="$KNOWN_HOSTS"
-          )
-          SCP_OPTIONS=(
-            -i "$SSH_KEY"
-            -P "$VPS_PORT"
-            -o BatchMode=yes
-            -o IdentitiesOnly=yes
-            -o StrictHostKeyChecking=yes
-            -o UserKnownHostsFile="$KNOWN_HOSTS"
-          )
-          release_id="${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          local_archive="$RUNNER_TEMP/$release_id.tar.gz"
-          remote_archive="$DEPLOY_PATH/shared/.incoming-$release_id.tar.gz"
-
-          tar -C out -czf "$local_archive" .
-          if ! scp "${SCP_OPTIONS[@]}" "$local_archive" \
-            "$VPS_USER@$VPS_HOST:$remote_archive"; then
-            ssh "${SSH_OPTIONS[@]}" "$VPS_USER@$VPS_HOST" \
-              "test '$DEPLOY_PATH' = '/srv/www/agapehn' && rm -f -- '$remote_archive'"
-            exit 1
-          fi
-
-          ssh "${SSH_OPTIONS[@]}" "$VPS_USER@$VPS_HOST" \
-            "bash -s -- '$DEPLOY_PATH' '$release_id'" < scripts/install-release.sh
-
-      - name: Activate release and run health check
-        run: |
-          set -euo pipefail
-          SSH_KEY="$RUNNER_TEMP/deploy_key"
-          KNOWN_HOSTS="$RUNNER_TEMP/known_hosts"
-          SSH_OPTIONS=(
-            -i "$SSH_KEY"
-            -p "$VPS_PORT"
-            -o BatchMode=yes
-            -o IdentitiesOnly=yes
-            -o StrictHostKeyChecking=yes
-            -o UserKnownHostsFile="$KNOWN_HOSTS"
-          )
-          release_id="${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-
-          ssh "${SSH_OPTIONS[@]}" "$VPS_USER@$VPS_HOST" \
-            "bash -s -- '$DEPLOY_PATH' '$release_id' '$HEALTHCHECK_HOST'" \
-            < scripts/activate-release.sh
+          for base in "${DEPLOY_URL%/}" "https://${HEALTHCHECK_HOST}"; do
+            [ -n "$base" ] || continue
+            curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors "$base/" |
+              grep -Fq '<title>Ministerio Internacional Ágape'
+            printf 'OK %s\n' "$base"
+          done

@@ -1,0 +1,13 @@
+// Publicación en Cloudflare Workers (archivos estáticos). Reemplaza al VPS jz-prod-01.
+// GitHub Actions compila `out/` y corre `wrangler deploy` en cada push a main y
+// cada hora (cron), para que la portada traiga los videos nuevos de YouTube.
+{
+  "name": "agapehn-org",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./out",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
