@@ -37,15 +37,16 @@ assert_contains ".github/workflows/deploy-production.yml" "environment: producti
 assert_contains ".github/workflows/deploy-production.yml" "persist-credentials: false"
 assert_contains ".github/workflows/deploy-production.yml" "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803"
 assert_contains ".github/workflows/deploy-production.yml" "actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38"
-# Contract verifies a literal workflow expression.
-# shellcheck disable=SC2016
-assert_contains ".github/workflows/deploy-production.yml" 'release_id="${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"'
-assert_contains ".github/workflows/deploy-production.yml" "StrictHostKeyChecking=yes"
+assert_contains ".github/workflows/deploy-production.yml" "cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0"
+assert_contains ".github/workflows/deploy-production.yml" "command: deploy"
+assert_absent ".github/workflows/deploy-production.yml" "VPS_SSH_KEY"
+assert_contains "wrangler.jsonc" '"name": "agapehn-org"'
+assert_contains "wrangler.jsonc" '"directory": "./out"'
+assert_contains "public/_headers" "X-Content-Type-Options: nosniff"
 assert_contains ".github/workflows/deploy-production.yml" 'bash tests/export-health.sh out'
 assert_contains ".github/workflows/deploy-production.yml" 'bash tests/export-health-test.sh'
 assert_contains ".github/workflows/deploy-production.yml" 'bash tests/admin-theme-test.sh'
 assert_contains ".github/workflows/deploy-production.yml" 'bash tests/release-scripts-test.sh'
-assert_contains ".github/workflows/deploy-production.yml" 'bash -s --'
 assert_contains ".github/dependabot.yml" 'package-ecosystem: github-actions'
 assert_contains "scripts/activate-release.sh" 'current.next'
 assert_contains "scripts/activate-release.sh" 'current.rollback'
